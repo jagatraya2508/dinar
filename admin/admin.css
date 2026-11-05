@@ -112,6 +112,16 @@ section h1 { margin: 0; font-size: 28px; }
 .row-actions { display: flex; gap: 8px; margin-top: 8px; }
 .danger { background: #fff; color: var(--red); border: 1px solid #f0c2c2; }
 .add { margin-top: 8px; }
+.user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.user-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.user-row .danger { margin: 0; }
 
 @media (max-width: 800px) {
   .app { grid-template-columns: 1fr; }

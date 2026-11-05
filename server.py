@@ -5,6 +5,7 @@ import hmac
 import json
 import mimetypes
 import os
+import re
 import secrets
 import threading
 import time
@@ -27,8 +28,10 @@ SESSION_TTL = 60 * 60 * 12
 
 SESSIONS = {}
 LOGIN_FAILS = {}
+STORE_LOCK = threading.Lock()
 IMAGE_KEYS = {"image", "logo", "logoWhite", "map", "src"}
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+USERNAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$")
 
 
 def hash_password(password, salt=None):
@@ -38,29 +41,43 @@ def hash_password(password, salt=None):
     return salt.hex(), digest.hex()
 
 
+def save_store(store):
+    ADMIN_PATH.write_text(json.dumps(store, indent=2), encoding="utf-8")
+
+
+def load_store():
+    raw = json.loads(ADMIN_PATH.read_text(encoding="utf-8"))
+    if isinstance(raw, dict) and isinstance(raw.get("users"), list):
+        return raw
+    if isinstance(raw, dict) and {"username", "salt", "hash"} <= set(raw):
+        store = {"users": [{"username": raw["username"], "salt": raw["salt"], "hash": raw["hash"]}]}
+        save_store(store)
+        return store
+    raise ValueError("data admin rusak")
+
+
 def ensure_admin():
     DATA.mkdir(parents=True, exist_ok=True)
     UPLOADS.mkdir(parents=True, exist_ok=True)
     if ADMIN_PATH.exists():
         return
     salt, digest = hash_password("dinar2026")
-    ADMIN_PATH.write_text(
-        json.dumps({"username": "admin", "salt": salt, "hash": digest}, indent=2),
-        encoding="utf-8",
-    )
+    save_store({"users": [{"username": "admin", "salt": salt, "hash": digest}]})
     print("Akun admin dibuat. Username: admin  |  Kata sandi: dinar2026")
     print("Ganti kata sandi lewat menu admin setelah masuk.")
 
 
-def load_admin():
-    return json.loads(ADMIN_PATH.read_text(encoding="utf-8"))
-
-
-def check_password(password):
-    admin = load_admin()
-    salt = bytes.fromhex(admin["salt"])
+def verify_password(user, password):
+    salt = bytes.fromhex(user["salt"])
     _, digest = hash_password(password, salt)
-    return hmac.compare_digest(digest, admin["hash"])
+    return hmac.compare_digest(digest, user["hash"])
+
+
+def public_users(store, current_name):
+    return [
+        {"username": user["username"], "self": user["username"] == current_name}
+        for user in store["users"]
+    ]
 
 
 def valid_image_ref(value):
@@ -152,6 +169,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.send_json(200, {"ok": True, "username": session["username"]})
             return
+        if path == "/api/users":
+            if not self.require_admin():
+                return
+            session = self.current_session()
+            self.send_json(200, {"users": public_users(load_store(), session["username"])})
+            return
         if path.startswith("/data/"):
             self.send_error(404)
             return
@@ -176,6 +199,12 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/password":
                 if self.require_admin():
                     self.handle_password()
+            elif path == "/api/users":
+                if self.require_admin():
+                    self.handle_create_user()
+            elif path == "/api/users/delete":
+                if self.require_admin():
+                    self.handle_delete_user()
             else:
                 self.send_json(404, {"error": "Tidak ditemukan."})
         except (ValueError, json.JSONDecodeError) as exc:
@@ -209,8 +238,8 @@ class Handler(BaseHTTPRequestHandler):
         body = self.read_json()
         username = str(body.get("username", "")).strip()
         password = str(body.get("password", ""))
-        admin = load_admin()
-        if username != admin["username"] or not check_password(password):
+        user = next((item for item in load_store()["users"] if item["username"] == username), None)
+        if not user or not verify_password(user, password):
             fails.append(now)
             LOGIN_FAILS[ip] = fails
             raise ValueError("Username atau kata sandi salah.")
@@ -223,15 +252,55 @@ class Handler(BaseHTTPRequestHandler):
         body = self.read_json()
         current = str(body.get("current", ""))
         new_password = str(body.get("next", ""))
-        if not check_password(current):
-            raise ValueError("Kata sandi sekarang salah.")
+        session = self.current_session()
         if len(new_password) < 6:
             raise ValueError("Kata sandi baru minimal 6 karakter.")
-        admin = load_admin()
-        salt, digest = hash_password(new_password)
-        admin["salt"] = salt
-        admin["hash"] = digest
-        ADMIN_PATH.write_text(json.dumps(admin, indent=2), encoding="utf-8")
+        with STORE_LOCK:
+            store = load_store()
+            user = next((item for item in store["users"] if item["username"] == session["username"]), None)
+            if not user or not verify_password(user, current):
+                raise ValueError("Kata sandi sekarang salah.")
+            salt, digest = hash_password(new_password)
+            user["salt"] = salt
+            user["hash"] = digest
+            save_store(store)
+        self.send_json(200, {"ok": True})
+
+    def handle_create_user(self):
+        body = self.read_json()
+        username = str(body.get("username", "")).strip()
+        password = str(body.get("password", ""))
+        if not USERNAME_RE.fullmatch(username):
+            raise ValueError("Username 3–32 karakter: huruf, angka, titik, strip, atau garis bawah.")
+        if len(password) < 6:
+            raise ValueError("Kata sandi minimal 6 karakter.")
+        with STORE_LOCK:
+            store = load_store()
+            if any(item["username"].lower() == username.lower() for item in store["users"]):
+                raise ValueError("Username sudah dipakai.")
+            salt, digest = hash_password(password)
+            store["users"].append({"username": username, "salt": salt, "hash": digest})
+            save_store(store)
+        self.send_json(200, {"ok": True})
+
+    def handle_delete_user(self):
+        body = self.read_json()
+        username = str(body.get("username", "")).strip()
+        session = self.current_session()
+        if username == session["username"]:
+            raise ValueError("Akun yang sedang dipakai tidak bisa dihapus.")
+        with STORE_LOCK:
+            store = load_store()
+            remaining = [item for item in store["users"] if item["username"] != username]
+            if len(remaining) == len(store["users"]):
+                raise ValueError("Pengguna tidak ditemukan.")
+            if not remaining:
+                raise ValueError("Minimal satu admin harus tersisa.")
+            store["users"] = remaining
+            save_store(store)
+        for token, item in list(SESSIONS.items()):
+            if item["username"] == username:
+                SESSIONS.pop(token, None)
         self.send_json(200, {"ok": True})
 
     def handle_upload(self):

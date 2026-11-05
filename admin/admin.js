@@ -9,6 +9,7 @@ const tabs = [
   ["gallery", "Galeri"],
   ["reviews", "Ulasan"],
   ["footer", "Footer"],
+  ["users", "Pengguna"],
   ["password", "Kata sandi"],
 ];
 
@@ -281,8 +282,60 @@ const editors = {
     });
     return wrap;
   },
+  users() {
+    const wrap = document.createElement("div");
+    const list = card("Daftar admin");
+    const listBody = document.createElement("div");
+    listBody.textContent = "Memuat...";
+    list.append(listBody);
+    wrap.append(list);
+
+    const box = card("Tambah admin");
+    const form = document.createElement("form");
+    const username = document.createElement("input");
+    const password = document.createElement("input");
+    username.required = true;
+    username.maxLength = 32;
+    username.autocomplete = "off";
+    password.type = "password";
+    password.required = true;
+    password.minLength = 6;
+    password.autocomplete = "new-password";
+    form.append(
+      fieldInput("Username", username),
+      fieldInput("Kata sandi", password)
+    );
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "add";
+    button.textContent = "Tambah admin";
+    form.append(button);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      status.textContent = "Menyimpan...";
+      try {
+        const response = await fetch("/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: username.value.trim(), password: password.value }),
+        });
+        const payload = await readJson(response);
+        status.textContent = response.ok ? "Admin baru sudah ditambahkan." : (payload.error || "Gagal menambah admin.");
+        if (response.ok) render();
+      } catch (err) {
+        status.textContent = "Gagal menambah admin.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+    box.append(form);
+    wrap.append(box);
+    loadUsers(listBody);
+    return wrap;
+  },
   password() {
-    const box = card("Ganti kata sandi");
+    const box = card("Ganti kata sandi akun ini");
     const form = document.createElement("form");
     const current = document.createElement("input");
     const next = document.createElement("input");
@@ -325,13 +378,66 @@ function fieldInput(label, input) {
   return wrap;
 }
 
+async function readJson(response) {
+  const text = await response.text();
+  try {
+    const payload = JSON.parse(text);
+    if (payload && payload.error === "Tidak ditemukan.") {
+      payload.error = "Server masih versi lama. Tutup jendelanya, lalu jalankan lagi python server.py.";
+    }
+    return payload;
+  } catch (err) {
+    return { error: "Server masih versi lama. Tutup jendelanya, lalu jalankan lagi python server.py." };
+  }
+}
+
+async function loadUsers(listBody) {
+  try {
+    const response = await fetch("/api/users");
+    const payload = await readJson(response);
+    if (!response.ok) {
+      listBody.textContent = payload.error || "Gagal memuat daftar admin.";
+      return;
+    }
+    listBody.replaceChildren();
+    payload.users.forEach((user) => {
+      const row = document.createElement("div");
+      row.className = "user-row";
+      const name = document.createElement("span");
+      name.textContent = user.self ? user.username + " (akun ini)" : user.username;
+      row.append(name);
+      if (!user.self) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Hapus";
+        remove.addEventListener("click", async () => {
+          if (!window.confirm("Hapus admin " + user.username + "?")) return;
+          const result = await fetch("/api/users/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: user.username }),
+          });
+          const body = await result.json();
+          status.textContent = result.ok ? "Admin dihapus." : (body.error || "Gagal menghapus.");
+          if (result.ok) render();
+        });
+        row.append(remove);
+      }
+      listBody.append(row);
+    });
+  } catch (err) {
+    listBody.textContent = "Gagal memuat daftar admin.";
+  }
+}
+
 function render() {
   panel.replaceChildren(editors[current]());
   panelTitle.textContent = tabs.find((item) => item[0] === current)[1];
   tabNav.querySelectorAll("button").forEach((button) => {
     button.classList.toggle("active", button.dataset.tab === current);
   });
-  document.querySelector("#save").hidden = current === "password";
+  document.querySelector("#save").hidden = current === "password" || current === "users";
 }
 
 function showApp() {
