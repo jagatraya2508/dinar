@@ -22,16 +22,27 @@ const tabNav = document.querySelector("#tabs");
 let content = null;
 let current = "kontak";
 
-function field(label, value, oninput, multiline) {
+function field(label, value, oninput, multiline, placeholder) {
   const wrap = document.createElement("label");
   wrap.className = "field";
   const name = document.createElement("span");
   name.textContent = label;
   const input = document.createElement(multiline ? "textarea" : "input");
   input.value = value ?? "";
+  if (placeholder) input.placeholder = placeholder;
   input.addEventListener("input", () => oninput(input.value));
   wrap.append(name, input);
   return wrap;
+}
+
+const sectionLinks = ["#about", "#menu", "#gallery", "#contact"];
+
+function asFooterLink(item, index) {
+  if (item && typeof item === "object" && "label" in item) return item;
+  if (typeof item === "string") {
+    return { label: item, url: sectionLinks[index % sectionLinks.length] };
+  }
+  return { label: "", url: "" };
 }
 
 function imageField(label, value, onchange) {
@@ -271,13 +282,28 @@ const editors = {
       field("Hak cipta", content.footer.copyright, (value) => { content.footer.copyright = value; })
     );
     content.footer.columns.forEach((column, index) => {
+      column.links = (column.links || []).map(asFooterLink);
       const box = card("Kolom " + (index + 1));
+      const note = document.createElement("p");
+      note.className = "hint";
+      note.textContent = "Isi link di samping teks. Pengunjung yang mengklik teks itu akan menuju ke link tersebut.";
       box.append(
         field("Judul kolom", column.title, (value) => { column.title = value; }),
-        field("Tautan, satu baris satu tautan", column.links.join("\n"), (value) => {
-          column.links = value.split("\n").map((item) => item.trim()).filter(Boolean);
-        }, true)
+        note
       );
+      column.links.forEach((link, linkIndex) => {
+        const row = document.createElement("div");
+        row.className = "link-row";
+        row.append(
+          field("Teks", link.label, (value) => { link.label = value; }),
+          field("Link", link.url, (value) => { link.url = value; }, false, "https://..."),
+          removeButton(() => column.links.splice(linkIndex, 1))
+        );
+        box.append(row);
+      });
+      box.append(addButton("Tambah tautan", () => {
+        column.links.push({ label: "", url: "" });
+      }));
       wrap.append(box);
     });
     return wrap;
@@ -493,7 +519,22 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
   }
 });
 
+function tidyFooterLinks() {
+  const columns = content && content.footer && content.footer.columns;
+  if (!Array.isArray(columns)) return;
+  columns.forEach((column) => {
+    column.links = (column.links || []).map((item, index) => {
+      const link = asFooterLink(item, index);
+      return {
+        label: String(link.label || "").trim(),
+        url: String(link.url || "").trim(),
+      };
+    }).filter((item) => item.label);
+  });
+}
+
 document.querySelector("#save").addEventListener("click", async () => {
+  tidyFooterLinks();
   status.textContent = "Menyimpan...";
   const response = await fetch("/api/content", {
     method: "PUT",
@@ -502,6 +543,7 @@ document.querySelector("#save").addEventListener("click", async () => {
   });
   const payload = await response.json().catch(() => ({}));
   status.textContent = response.ok ? "Perubahan tersimpan." : (payload.error || "Gagal menyimpan.");
+  if (current === "footer") render();
 });
 
 document.querySelector("#logout").addEventListener("click", async () => {

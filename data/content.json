@@ -219,28 +219,28 @@
       {
         "title": "Lorem Ipsum",
         "links": [
-          "Lorem Ipsum",
-          "Lorem Ipsum",
-          "Lorem Ipsum",
-          "Lorem Ipsum"
+          { "label": "Lorem Ipsum", "url": "#about" },
+          { "label": "Lorem Ipsum", "url": "#menu" },
+          { "label": "Lorem Ipsum", "url": "#gallery" },
+          { "label": "Lorem Ipsum", "url": "#contact" }
         ]
       },
       {
         "title": "Lorem Ipsum",
         "links": [
-          "Lorem Ipsum",
-          "Lorem Ipsum",
-          "Lorem Ipsum",
-          "Lorem Ipsum"
+          { "label": "Lorem Ipsum", "url": "#about" },
+          { "label": "Lorem Ipsum", "url": "#menu" },
+          { "label": "Lorem Ipsum", "url": "#gallery" },
+          { "label": "Lorem Ipsum", "url": "#contact" }
         ]
       },
       {
         "title": "Lorem Ipsum",
         "links": [
-          "Lorem Ipsum",
-          "Lorem Ipsum",
-          "Lorem Ipsum",
-          "Lorem Ipsum"
+          { "label": "Lorem Ipsum", "url": "#about" },
+          { "label": "Lorem Ipsum", "url": "#menu" },
+          { "label": "Lorem Ipsum", "url": "#gallery" },
+          { "label": "Lorem Ipsum", "url": "#contact" }
         ]
       }
     ],

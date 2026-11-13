@@ -545,6 +545,13 @@ h1, h2, .serif { font-family: "Playfair Display", Georgia, serif; }
   font-family: "Source Sans 3", sans-serif;
 }
 .footer-cols a:hover { text-decoration: underline; }
+.footer-cols span {
+  display: block;
+  margin: 9px 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 15px;
+  font-family: "Source Sans 3", sans-serif;
+}
 .footer-contact {
   display: flex;
   justify-content: space-between;

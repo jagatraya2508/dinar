@@ -11,6 +11,42 @@
     return esc(value).replace(/\n/g, "<br>");
   }
 
+  function footerHref(url) {
+    const value = String(url || "").trim();
+    if (!value) return "";
+    if (
+      value.startsWith("#") ||
+      value.startsWith("./") ||
+      value.startsWith("../") ||
+      (value.startsWith("/") && !value.startsWith("//"))
+    ) {
+      return value;
+    }
+    const withProtocol = /^(https?:\/\/|mailto:|tel:)/i.test(value)
+      ? value
+      : (/^[\w.-]+\.[a-z]{2,}([/:?#]|$)/i.test(value) ? "https://" + value : "");
+    if (!withProtocol) return "";
+    try {
+      const parsed = new URL(withProtocol, location.origin);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:" || parsed.protocol === "tel:") {
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : withProtocol;
+      }
+    } catch (err) {
+      return "";
+    }
+    return "";
+  }
+
+  function footerLink(item, index, targets) {
+    const legacy = typeof item === "string";
+    const label = legacy ? item : (item && item.label) || "";
+    if (!String(label).trim()) return "";
+    const href = footerHref(legacy ? targets[index % targets.length] : item.url);
+    if (!href) return '<span>' + esc(label) + "</span>";
+    const external = /^https?:/i.test(href);
+    return '<a href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(label) + "</a>";
+  }
+
   function wa(number, text) {
     const digits = String(number || "").replace(/\D/g, "");
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text || "");
@@ -237,7 +273,7 @@
         cols.innerHTML = (data.footer.columns || [])
           .map((column) => {
             const links = (column.links || [])
-              .map((label, index) => '<a href="' + targets[index % targets.length] + '">' + esc(label) + "</a>")
+              .map((item, index) => footerLink(item, index, targets))
               .join("");
             return "<div><h3>" + esc(column.title) + "</h3>" + links + "</div>";
           })
