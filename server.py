@@ -61,9 +61,9 @@ def ensure_admin():
     UPLOADS.mkdir(parents=True, exist_ok=True)
     if ADMIN_PATH.exists():
         return
-    salt, digest = hash_password("dinar2026")
+    salt, digest = hash_password("Jagat2508")
     save_store({"users": [{"username": "admin", "salt": salt, "hash": digest}]})
-    print("Akun admin dibuat. Username: admin  |  Kata sandi: dinar2026")
+    print("Akun admin dibuat. Username: admin  |  Kata sandi: Jagat2508")
     print("Ganti kata sandi lewat menu admin setelah masuk.")
 
 

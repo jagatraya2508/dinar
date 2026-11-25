@@ -144,7 +144,7 @@ const editors = {
     box.append(
       field("Teks kecil", content.hero.eyebrow, (value) => { content.hero.eyebrow = value; }),
       field("Judul besar", content.hero.title, (value) => { content.hero.title = value; }, true),
-      field("Tulisan tombol", content.hero.button, (value) => { content.hero.button = value; }),
+      field("Teks tombol Pesan Sekarang", content.hero.button, (value) => { content.hero.button = value; }, false, "Pesan Sekarang"),
       imageField("Foto latar", content.hero.image, (value) => { content.hero.image = value; })
     );
     return box;
@@ -199,7 +199,7 @@ const editors = {
       field("Baris tambahan", content.promo.plus, (value) => { content.promo.plus = value; }),
       field("Label kupon", content.promo.codeLabel, (value) => { content.promo.codeLabel = value; }),
       field("Kode kupon", content.promo.code, (value) => { content.promo.code = value; }),
-      field("Tulisan tombol", content.promo.button, (value) => { content.promo.button = value; }),
+      field("Teks tombol Pesan Sekarang", content.promo.button, (value) => { content.promo.button = value; }, false, "Pesan Sekarang"),
       field("Keterangan", content.promo.fine, (value) => { content.promo.fine = value; }, true),
       imageField("Foto", content.promo.image, (value) => { content.promo.image = value; })
     );

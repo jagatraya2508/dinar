@@ -12,7 +12,7 @@ python server.py
 
 Server berjalan di `http://127.0.0.1:8765`. Panel admin di `http://127.0.0.1:8765/admin`.
 
-Login pertama: `admin` / `dinar2026`. Ganti password setelah masuk.
+Login pertama: `admin` / `Jagat2508`. Ganti password setelah masuk.
 
 ## Deploy ke Server Linux
 

@@ -71,7 +71,7 @@
     "plus": "+ GRATIS ONGKIR",
     "codeLabel": "DENGAN KODE KUPON",
     "code": "DINAR2026",
-    "button": "Pesan Sekarang",
+    "button": "Pesan perempuan",
     "fine": "Berlaku untuk pemesanan mulai dari Rp 250.000 pada periode 13-17 September, kupon tidak berlaku kelipatan.",
     "image": "assets/web/crab.jpg",
     "imageAlt": "Kepiting saus mentega dengan jagung"
@@ -219,28 +219,64 @@
       {
         "title": "Lorem Ipsum",
         "links": [
-          { "label": "Lorem Ipsum", "url": "#about" },
-          { "label": "Lorem Ipsum", "url": "#menu" },
-          { "label": "Lorem Ipsum", "url": "#gallery" },
-          { "label": "Lorem Ipsum", "url": "#contact" }
+          {
+            "label": "sjs",
+            "url": "www.sahabatjayasukses.com"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#menu"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#gallery"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#contact"
+          }
         ]
       },
       {
         "title": "Lorem Ipsum",
         "links": [
-          { "label": "Lorem Ipsum", "url": "#about" },
-          { "label": "Lorem Ipsum", "url": "#menu" },
-          { "label": "Lorem Ipsum", "url": "#gallery" },
-          { "label": "Lorem Ipsum", "url": "#contact" }
+          {
+            "label": "Lorem Ipsum",
+            "url": "#about"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#menu"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#gallery"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#contact"
+          }
         ]
       },
       {
         "title": "Lorem Ipsum",
         "links": [
-          { "label": "Lorem Ipsum", "url": "#about" },
-          { "label": "Lorem Ipsum", "url": "#menu" },
-          { "label": "Lorem Ipsum", "url": "#gallery" },
-          { "label": "Lorem Ipsum", "url": "#contact" }
+          {
+            "label": "Lorem Ipsum",
+            "url": "#about"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#menu"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#gallery"
+          },
+          {
+            "label": "Lorem Ipsum",
+            "url": "#contact"
+          }
         ]
       }
     ],
