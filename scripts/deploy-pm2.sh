@@ -71,6 +71,7 @@ if [[ -d "$APP_DIR/.git" ]]; then
   rsync -a --delete \
     --exclude='.git' \
     --exclude='data/admin.json' \
+    --exclude='data/content.json' \
     --exclude='assets/web/uploads/' \
     "$TMP_DIR/" "$APP_DIR/"
   rm -rf "$TMP_DIR"
@@ -81,6 +82,7 @@ else
   rsync -a \
     --exclude='.git' \
     --exclude='data/admin.json' \
+    --exclude='data/content.json' \
     --exclude='assets/web/uploads/' \
     "$TMP_DIR/" "$APP_DIR/"
   rm -rf "$TMP_DIR"

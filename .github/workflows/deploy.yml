@@ -29,6 +29,7 @@ jobs:
       #     rsync -a --delete \
       #       --exclude='.git' \
       #       --exclude='data/admin.json' \
+      #       --exclude='data/content.json' \
       #       --exclude='assets/web/uploads/' \
       #       $GITHUB_WORKSPACE/ /srv/node/dinarweb/
       #
@@ -47,6 +48,7 @@ jobs:
           rsync -a \
             --exclude='.git' \
             --exclude='data/admin.json' \
+            --exclude='data/content.json' \
             --exclude='assets/web/uploads/' \
             $GITHUB_WORKSPACE/ /srv/node/dinarweb/
 

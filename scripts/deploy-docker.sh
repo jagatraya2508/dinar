@@ -63,6 +63,7 @@ else
   # Salin semua kecuali data/admin.json dan uploads (jaga data yang sudah ada)
   rsync -a --exclude='.git' \
     --exclude='data/admin.json' \
+    --exclude='data/content.json' \
     --exclude='assets/web/uploads/' \
     "$TMP_DIR/" "$APP_DIR/"
   rm -rf "$TMP_DIR"

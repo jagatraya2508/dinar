@@ -13,7 +13,7 @@ import webbrowser
 from email import message_from_bytes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -101,6 +101,16 @@ def check_images(node):
     elif isinstance(node, list):
         for item in node:
             check_images(item)
+
+
+def promo_href(content):
+    promo = content.get("promo") if isinstance(content, dict) else None
+    promo = promo if isinstance(promo, dict) else {}
+    code = str(promo.get("code") or "")
+    template = str(promo.get("waText") or "").strip()
+    text = template.replace("{kode}", code) if template else "Halo Dinar Seafood, saya ingin pakai kupon " + code + "."
+    digits = re.sub(r"\D", "", str(content.get("whatsapp") or ""))
+    return "https://wa.me/" + digits + "?text=" + quote(text)
 
 
 def clean_sessions():
@@ -342,10 +352,17 @@ class Handler(BaseHTTPRequestHandler):
         if target.suffix == ".js":
             mime = "text/javascript"
         data = target.read_bytes()
+        if target.name == "index.html":
+            try:
+                content = json.loads(CONTENT_PATH.read_text(encoding="utf-8"))
+                page = data.decode("utf-8").replace("{{PROMO_WA}}", promo_href(content))
+                data = page.encode("utf-8")
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                pass
         self.send_response(200)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
-        if target.suffix == ".html":
+        if target.suffix in {".html", ".js", ".css"}:
             self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
