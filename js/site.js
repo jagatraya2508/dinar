@@ -52,6 +52,13 @@
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text || "");
   }
 
+  function promoMessage(promo) {
+    const code = promo.code || "";
+    const template = String(promo.waText || "").trim();
+    if (!template) return "Halo Dinar Seafood, saya ingin pakai kupon " + code + ".";
+    return template.replaceAll("{kode}", code);
+  }
+
   function apply(data) {
     const phone = document.querySelector(".phone-btn");
     if (phone) {
@@ -151,10 +158,7 @@
         copy.querySelector(".fine").textContent = data.promo.fine || "";
         const button = copy.querySelector(".btn-light");
         button.textContent = data.promo.button || "Pesan Sekarang";
-        button.href = wa(
-          data.whatsapp,
-          "Halo Dinar Seafood, saya ingin pakai kupon " + (data.promo.code || "") + "."
-        );
+        button.href = wa(data.whatsapp, promoMessage(data.promo));
       }
     }
 

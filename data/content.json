@@ -71,6 +71,7 @@
     "plus": "+ GRATIS ONGKIR",
     "codeLabel": "DENGAN KODE KUPON",
     "code": "DINAR2026",
+    "waText": "Halo Dinar Seafood, saya ingin pakai kupon {kode}.",
     "button": "Pesan perempuan",
     "fine": "Berlaku untuk pemesanan mulai dari Rp 250.000 pada periode 13-17 September, kupon tidak berlaku kelipatan.",
     "image": "assets/web/crab.jpg",

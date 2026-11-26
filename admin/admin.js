@@ -81,6 +81,13 @@ function imageField(label, value, onchange) {
   return box;
 }
 
+function hint(text) {
+  const note = document.createElement("p");
+  note.className = "hint";
+  note.textContent = text;
+  return note;
+}
+
 function card(title) {
   const box = document.createElement("article");
   box.className = "card";
@@ -199,6 +206,14 @@ const editors = {
       field("Baris tambahan", content.promo.plus, (value) => { content.promo.plus = value; }),
       field("Label kupon", content.promo.codeLabel, (value) => { content.promo.codeLabel = value; }),
       field("Kode kupon", content.promo.code, (value) => { content.promo.code = value; }),
+      field(
+        "Pesan WhatsApp",
+        content.promo.waText || "Halo Dinar Seafood, saya ingin pakai kupon {kode}.",
+        (value) => { content.promo.waText = value; },
+        true,
+        "Halo Dinar Seafood, saya ingin pakai kupon {kode}."
+      ),
+      hint("Kalimat ini yang muncul di kotak pesan WhatsApp. Tulis {kode} supaya kode kupon terisi otomatis."),
       field("Teks tombol Pesan Sekarang", content.promo.button, (value) => { content.promo.button = value; }, false, "Pesan Sekarang"),
       field("Keterangan", content.promo.fine, (value) => { content.promo.fine = value; }, true),
       imageField("Foto", content.promo.image, (value) => { content.promo.image = value; })
